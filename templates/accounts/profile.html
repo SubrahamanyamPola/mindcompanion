@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-bottom:12px">My Profile</h2>
+
+<div class="profile-grid">
+  <!-- Overview card -->
+  <div class="card">
+    <div class="header">
+      <div class="avatar">
+        {% if p.avatar %}
+          <img src="{{ p.avatar.url }}" alt="avatar">
+        {% else %}
+          <div class="avatar-ph">{{ u.username|first|upper }}</div>
+        {% endif %}
+      </div>
+      <div class="who">
+        <h3>{{ p.display_name|default:u.username }}</h3>
+        <p class="muted">@{{ u.username }}</p>
+        <p class="muted">{{ u.email }}</p>
+        <div class="meta">
+          <span>Joined: {{ u.date_joined|date:"M d, Y" }}</span>
+          <span>Last login: {{ u.last_login|date:"M d, Y H:i" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="val">{{ total_msgs }}</div>
+        <div class="lbl">Total Messages</div>
+      </div>
+      <div class="stat">
+        <div class="val">{{ recent_count }}</div>
+        <div class="lbl">Last 7 Days</div>
+      </div>
+      <div class="stat">
+        <div class="val">{{ top_emotion|title }}</div>
+        <div class="lbl">Top Emotion ({{ top_emotion_pct }}%)</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h4>Recent Activity</h4>
+      {% if last_msg %}
+        <p class="muted">Last message • {{ last_msg.created_at|timesince }} ago</p>
+        <div class="bubble bot" style="max-width:100%">{{ last_msg.bot_reply }}</div>
+        <div class="muted">Tagged: <strong>{{ last_msg.text_emotion }}</strong>,
+          conf {{ last_msg.text_confidence|floatformat:2 }}</div>
+      {% else %}
+        <p class="muted">No messages yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <h4>Emotion Breakdown (Top 5)</h4>
+      {% if emotion_breakdown %}
+        <ul class="breakdown">
+          {% for row in emotion_breakdown %}
+            <li>
+              <span class="label">{{ row.text_emotion|title }}</span>
+              <span class="bar"><span style="width: {{ row.pct }}%"></span></span>
+              <span class="count">{{ row.c }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="muted">For full analytics, open <a href="{% url 'dashboard' %}">My Mood</a>.</p>
+      {% else %}
+        <p class="muted">No data yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Edit card -->
+  <div class="card">
+    <h3 style="margin-top:0">Edit Profile</h3>
+    <form method="post" enctype="multipart/form-data" class="profile-form">
+      {% csrf_token %}
+      <label>Display name</label>
+      <input type="text" name="display_name" value="{{ p.display_name }}" />
+
+      <label>Avatar</label>
+      <label class="file-label">
+        <input type="file" name="avatar" accept="image/*" />
+        Choose New Avatar
+      </label>
+
+      {% if p.avatar %}
+        <label class="clear-check">
+          <input type="checkbox" name="avatar-clear"> Remove current avatar
+        </label>
+      {% endif %}
+
+      <button class="btn" type="submit" style="margin-top:10px">Save</button>
+    </form>
+    <p class="muted" style="margin-top:10px">Want more fields (bio, location, etc.)? We can add them.</p>
+  </div>
+</div>
+
+<style>
+.profile-grid { display:grid; grid-template-columns: 2fr 1fr; gap:16px; }
+.card { background: var(--card); border-radius: 16px; padding:16px; border:1px solid #10182b; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.header { display:grid; grid-template-columns: 110px 1fr; gap:16px; align-items:center; }
+.avatar img { width:110px; height:110px; object-fit:cover; border-radius:16px; border:1px solid #10182b; }
+.avatar-ph { width:110px; height:110px; border-radius:16px; display:grid; place-items:center; background:#0b1223; color:#9ca3af; font-size:36px; font-weight:800; border:1px dashed #273347; }
+.meta { display:flex; gap:16px; color:#cbd5e1; flex-wrap:wrap; margin-top:6px; }
+.stats { display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-top:12px; }
+.stat { text-align:center; background:#0b1223; border:1px solid #10182b; border-radius:12px; padding:10px; }
+.val { font-size:24px; font-weight:800; }
+.lbl { color: var(--muted); }
+.section { margin-top:16px; }
+.breakdown { list-style:none; padding:0; display:grid; gap:10px; }
+.breakdown li { display:grid; grid-template-columns: 140px 1fr 48px; gap:10px; align-items:center; }
+.breakdown .label { font-weight:600; }
+.breakdown .bar { background:#0b1223; border-radius:10px; height:10px; border:1px solid #10182b; overflow:hidden; }
+.breakdown .bar > span { display:block; height:100%; background: var(--accent); }
+.profile-form label { display:block; margin:8px 0 6px; }
+.profile-form input[type="text"] { width:100%; padding:10px; border-radius:10px; border:1px solid #1f2937; background:#0b1223; color:#d1d5db; }
+.file-label { display:inline-block; background:#1f2937; padding:8px 10px; border-radius:10px; cursor:pointer; }
+.file-label input { display:none; }
+.clear-check { display:block; margin-top:6px; color:#cbd5e1; }
+@media (max-width: 900px) { .profile-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}

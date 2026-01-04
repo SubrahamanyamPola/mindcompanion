@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindCompanion</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <script defer src="{% static 'js/charts.js' %}"></script>
+  <script defer src="{% static 'js/chat.js' %}"></script>
+  <script defer src="{% static 'js/camera.js' %}"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="{% url 'home' %}">MindCompanion</a>
+
+      {% with current=request.resolver_match.url_name %}
+      <nav>
+        <a href="{% url 'home' %}"        class="{% if current == 'home' %}active{% endif %}">Home</a>
+        <a href="{% url 'about' %}"       class="{% if current == 'about' %}active{% endif %}">About</a>
+        <a href="{% url 'privacy' %}"     class="{% if current == 'privacy' %}active{% endif %}">Privacy</a>
+        <a href="{% url 'chat_page' %}"   class="{% if current == 'chat_page' %}active{% endif %}">Chat</a>
+        <a href="{% url 'dashboard' %}"   class="{% if current == 'dashboard' %}active{% endif %}">My Mood</a>
+
+        {% if user.is_authenticated %}
+          <!-- Choose ONE profile page. If you kept the combined overview+edit at /accounts/profile/, use 'profile' below. -->
+          <a href="{% url 'profile' %}" class="{% if current == 'profile' or current == 'profile_detail' %}active{% endif %}">Profile</a>
+          <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+          <a href="{% url 'login' %}"    class="{% if current == 'login' %}active{% endif %}">Login</a>
+          <a href="{% url 'register' %}" class="{% if current == 'register' %}active{% endif %}">Register</a>
+        {% endif %}
+
+        <a href="/admin/">Admin</a>
+      </nav>
+      {% endwith %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>Not medical advice. If you're in crisis, contact local emergency services or a helpline immediately.</small>
+    </div>
+  </footer>
+</body>
+</html>

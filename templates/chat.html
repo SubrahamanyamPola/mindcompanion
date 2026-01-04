@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="chat-layout">
+  <div class="chat-box">
+    <div id="chat-log" class="chat-log"></div>
+    <form id="chat-form" class="chat-form" method="post" action="/chat/api/chat">
+      {% csrf_token %}
+      <input id="chat-input" type="text" name="text" placeholder="Type how you're feeling..." required />
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </div>
+  <aside class="chat-sidebar">
+    <h3>Mood Tools</h3>
+    <button id="camera-toggle" class="btn secondary">Camera Mood Check</button>
+    <video id="camera" autoplay playsinline class="camera" style="display:none;"></video>
+    <canvas id="snapshot" class="camera" style="display:none;"></canvas>
+    <button id="capture" class="btn" style="display:none;">Capture</button>
+    <div id="camera-result" class="muted"></div>
+
+    <h3>Tips</h3>
+    <ul>
+      {% for t in tips %}<li><strong>{{ t.emotion }}:</strong> {{ t.tip }}</li>{% empty %}<li>No tips yet</li>{% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

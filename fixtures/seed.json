@@ -1,0 +1,29 @@
+[
+  {
+    "model": "chatapp.emotiontip",
+    "pk": 1,
+    "fields": {
+      "emotion": "sadness",
+      "tip": "Try a short walk and deep breathing for 2 minutes.",
+      "link": ""
+    }
+  },
+  {
+    "model": "chatapp.emotiontip",
+    "pk": 2,
+    "fields": {
+      "emotion": "anxiety",
+      "tip": "Box-breathing: 4s inhale, 4s hold, 4s exhale, 4s hold.",
+      "link": ""
+    }
+  },
+  {
+    "model": "chatapp.emotiontip",
+    "pk": 3,
+    "fields": {
+      "emotion": "joy",
+      "tip": "Write down one thing you\u2019re grateful for today.",
+      "link": ""
+    }
+  }
+]

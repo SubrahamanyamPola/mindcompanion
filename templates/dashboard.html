@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Mood</h2>
+<p>Recent emotion distribution from your chats.</p>
+<canvas id="moodChart" width="800" height="300"></canvas>
+<script>
+  window.addEventListener('DOMContentLoaded', async () => {
+    const r = await fetch('/mood/api/mood-series?days=30');
+    const data = await r.json();
+    const labels = data.series.map(s => s.emotion);
+    const values = data.series.map(s => s.count);
+    drawBarChart('moodChart', labels, values, 'Last 30 days');
+  });
+</script>
+{% endblock %}
